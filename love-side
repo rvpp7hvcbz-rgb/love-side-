@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>💌</title>
+  <style>
+    :root{
+      --bg1:#0b0b12;
+      --bg2:#1a0f18;
+      --text:#ffffff;
+      --sub:#ffd6e7;
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(1200px 800px at 50% 30%, #2a1230 0%, var(--bg2) 35%, var(--bg1) 100%);
+      color:var(--text);
+      overflow:hidden;
+    }
+
+    /* Rosen-Hintergrund */
+    .roses{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      filter: blur(0.2px);
+      opacity:0.9;
+    }
+
+    .rose{
+      position:absolute;
+      bottom:-10vh;
+      font-size: clamp(18px, 2.2vw, 34px);
+      will-change: transform, opacity;
+      animation: floatUp linear forwards;
+      opacity:0;
+      text-shadow: 0 6px 18px rgba(255, 80, 140, 0.35);
+    }
+
+    @keyframes floatUp{
+      0%   { transform: translateY(0) translateX(0) rotate(0deg) scale(0.9); opacity:0; }
+      10%  { opacity:0.85; }
+      100% { transform: translateY(-120vh) translateX(var(--drift)) rotate(var(--rot)) scale(1.25); opacity:0; }
+    }
+
+    /* Center Content */
+    .wrap{
+      position:relative;
+      height:100%;
+      display:grid;
+      place-items:center;
+      padding:24px;
+      text-align:center;
+    }
+
+    .card{
+      width:min(720px, 92vw);
+      padding: min(36px, 6vw);
+      border-radius: 24px;
+      background: rgba(255,255,255,0.06);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+      border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+    }
+
+    .countdown{
+      font-size: clamp(64px, 10vw, 120px);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      margin: 0;
+      filter: drop-shadow(0 10px 30px rgba(255,80,140,0.25));
+    }
+
+    .hint{
+      margin-top: 10px;
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .message{
+      display:none;
+      margin-top: 12px;
+    }
+
+    .love{
+      font-size: clamp(22px, 4.8vw, 54px);
+      font-weight: 800;
+      line-height: 1.1;
+      margin: 0;
+      transform: scale(0.05);
+      opacity: 0;
+      animation: popIn 1.6s cubic-bezier(.2,.9,.2,1) forwards;
+      text-shadow: 0 12px 40px rgba(255, 80, 140, 0.32);
+      white-space: pre-wrap;
+    }
+
+    @keyframes popIn{
+      0%   { transform: scale(0.05); opacity: 0; }
+      60%  { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1.00); opacity: 1; }
+    }
+
+    .miss{
+      margin-top: 14px;
+      font-size: clamp(16px, 2.4vw, 22px);
+      color: var(--sub);
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeUp 1.1s ease forwards;
+      animation-delay: 1.05s;
+    }
+
+    @keyframes fadeUp{
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .footer{
+      margin-top: 18px;
+      font-size: 12px;
+      opacity: 0.55;
+    }
+
+    /* kleine “Tap to start” fallback */
+    .startOverlay{
+      position:fixed;
+      inset:0;
+      display:none;
+      place-items:center;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(8px);
+      z-index:20;
+    }
+    .startBtn{
+      border:0;
+      border-radius: 999px;
+      padding: 14px 18px;
+      font-weight: 700;
+      cursor:pointer;
+      background: rgba(255,255,255,0.92);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="roses" id="roses"></div>
+
+  <div class="wrap">
+    <div class="card" role="region" aria-live="polite">
+      <p class="countdown" id="countdown">5</p>
+      <div class="hint" id="hint">gleich…</div>
+
+      <div class="message" id="message">
+        <p class="love" id="loveText">ich liebe dich und ich will mich nicht streiten</p>
+        <div class="miss" id="missText">ich vermisse dich</div>
+        <div class="footer">🌹</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS/Safari kann Autoplay blockieren; hier nur als “Start” fallback, falls du später Sound willst -->
+  <div class="startOverlay" id="startOverlay">
+    <button class="startBtn" id="startBtn">Start</button>
+  </div>
+
+<script>
+  // --- Rosen generieren ---
+  const rosesEl = document.getElementById('roses');
+
+  function spawnRose(){
+    const r = document.createElement('div');
+    r.className = 'rose';
+    r.textContent = '🌹';
+
+    const left = Math.random() * 100;               // vw
+    const dur  = 6 + Math.random() * 6;             // 6..12s
+    const delay= Math.random() * 1.2;               // 0..1.2s
+    const drift= (Math.random() * 120 - 60) + 'px'; // -60..60
+    const rot  = (Math.random() * 80 - 40) + 'deg'; // -40..40
+
+    r.style.left = left + 'vw';
+    r.style.animationDuration = dur + 's';
+    r.style.animationDelay = delay + 's';
+    r.style.setProperty('--drift', drift);
+    r.style.setProperty('--rot', rot);
+
+    rosesEl.appendChild(r);
+    r.addEventListener('animationend', () => r.remove());
+  }
+
+  // kontinuierlich Rosen
+  const roseInterval = setInterval(() => {
+    // mehrere pro Tick für “mehr Hintergrund”
+    spawnRose();
+    if (Math.random() < 0.55) spawnRose();
+  }, 350);
+
+  // --- Countdown + Reveal ---
+  const cdEl = document.getElementById('countdown');
+  const hintEl = document.getElementById('hint');
+  const msgEl = document.getElementById('message');
+
+  let n = 5;
+  function tick(){
+    cdEl.textContent = String(n);
+    if (n === 0){
+      cdEl.style.display = 'none';
+      hintEl.style.display = 'none';
+      msgEl.style.display = 'block';
+      return;
+    }
+    n -= 1;
+    setTimeout(tick, 1000);
+  }
+  tick();
+</script>
+</body>
+</html>
